@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Werkdruk Registratie</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#000; color:#fff; font-family:Arial,sans-serif; font-size:22px; line-height:1.7; padding:1.5rem; max-width:960px; margin:0 auto; }
+h1 { font-size:30px; font-weight:600; margin-bottom:4px; }
+.sub { font-size:18px; color:#ccc; }
+
+input[type="text"],input[type="number"],input[type="date"] {
+  background:#1a1a1a; color:#fff; border:2.5px solid #fff; border-radius:8px;
+  padding:15px 17px; font-size:22px; font-family:Arial,sans-serif; width:100%;
+  -webkit-appearance:none; appearance:none;
+}
+input:focus { outline:3px solid #ffe066; outline-offset:2px; }
+input::placeholder { color:#666; }
+
+button {
+  background:#1a1a1a; color:#fff; border:2.5px solid #fff; border-radius:8px;
+  padding:13px 20px; font-size:20px; cursor:pointer; font-family:Arial,sans-serif;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  transition:background 0.12s; -webkit-appearance:none;
+}
+button:hover { background:#2a2a2a; }
+button:active { transform:scale(0.97); }
+button:focus { outline:3px solid #ffe066; outline-offset:2px; }
+
+.card { background:#111; border:2.5px solid #fff; border-radius:12px; padding:1.4rem; margin-bottom:1.5rem; }
+label { font-size:19px; color:#ccc; display:block; margin-bottom:7px; margin-top:14px; }
+label:first-child { margin-top:0; }
+
+/* Categorie knoppen */
+.cat-knoppen { display:flex; gap:12px; margin-top:8px; }
+.cat-btn { flex:1; padding:16px; font-size:20px; border:2.5px solid #555; color:#aaa; border-radius:10px; }
+.cat-btn.actief-buiten { background:#3a0000; border-color:#ff6b6b; color:#ff8080; font-weight:600; }
+.cat-btn.actief-binnen { background:#003a15; border-color:#6bffb8; color:#80ffb8; font-weight:600; }
+.cat-btn:hover { background:#2a2a2a; }
+
+/* Grote mic knop */
+#grote-mic-btn {
+  width:100%; padding:22px; font-size:22px; font-weight:600;
+  border:3px solid #ffe066; color:#ffe066; background:#111; border-radius:14px;
+  display:flex; align-items:center; justify-content:center; gap:12px; cursor:pointer;
+}
+#grote-mic-btn:hover { background:#2a2600; }
+#grote-mic-btn.luistert { background:#3a0000!important; border-color:#ff6b6b!important; color:#ff6b6b!important; animation:puls 1s infinite; }
+@keyframes puls { 0%,100%{opacity:1} 50%{opacity:0.7} }
+#spraak-status { font-size:20px; color:#ffe066; margin-top:10px; min-height:24px; font-weight:500; text-align:center; }
+#spraak-transcript { font-size:18px; color:#aaa; margin-top:6px; min-height:20px; font-style:italic; text-align:center; }
+
+.veld-rij { display:flex; gap:10px; align-items:center; }
+.veld-rij input { flex:1; }
+.btn-mic-klein { width:54px; height:54px; padding:0; font-size:22px; flex-shrink:0; }
+.btn-mic-klein.luistert { background:#c00!important; border-color:#ff6b6b!important; color:#fff!important; }
+
+.btn-toevoegen { width:100%; padding:18px; font-size:23px; border-color:#ffe066; color:#ffe066; margin-top:14px; }
+.btn-toevoegen:hover { background:#2a2600; }
+.btn-gevaar { border-color:#ff6b6b; color:#ff6b6b; }
+.btn-gevaar:hover { background:#2a0000; }
+
+/* Stats */
+.stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:1.5rem; }
+.stat-card { background:#111; border:2px solid #555; border-radius:10px; padding:1rem; text-align:center; }
+.stat-naam { font-size:17px; color:#ccc; margin-bottom:6px; }
+.stat-getal { font-size:30px; font-weight:600; }
+
+/* Tabs */
+.tabs { display:flex; gap:0; margin-bottom:1.5rem; border:2px solid #fff; border-radius:10px; overflow:hidden; }
+.tab-btn { flex:1; padding:14px; font-size:20px; border:none; background:#111; color:#aaa; cursor:pointer; border-radius:0; font-family:Arial,sans-serif; }
+.tab-btn.actief { background:#ffe066; color:#000; font-weight:600; }
+.tab-btn:hover:not(.actief) { background:#222; }
+.tab-inhoud { display:none; }
+.tab-inhoud.zichtbaar { display:block; }
+
+/* Overzicht tabellen */
+table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:20px; }
+th { padding:14px 16px; text-align:left; font-weight:500; color:#ccc; font-size:18px; border-bottom:2px solid #fff; background:#0a0a0a; }
+td { padding:12px 14px; border-bottom:1px solid #333; vertical-align:middle; word-break:break-word; }
+tr:hover td { background:#1a1a1a; }
+.tabel-wrap { background:#0a0a0a; border:2px solid #fff; border-radius:12px; overflow:hidden; margin-bottom:1rem; }
+
+.badge { font-size:16px; padding:4px 10px; border-radius:6px; white-space:nowrap; font-weight:600; }
+.badge-buiten { background:#2a0000; color:#ff8080; border:1px solid #ff6b6b; }
+.badge-binnen { background:#002a10; color:#80ffb8; border:1px solid #6bffb8; }
+
+/* Dag/Week overzicht blokken */
+.periode-blok { background:#111; border:2px solid #333; border-radius:12px; padding:1.2rem; margin-bottom:1rem; }
+.periode-titel { font-size:22px; font-weight:600; color:#ffe066; margin-bottom:10px; }
+.periode-balk-wrap { margin-bottom:8px; }
+.periode-label { font-size:17px; color:#ccc; margin-bottom:4px; display:flex; justify-content:space-between; }
+.balk-bg { background:#222; border-radius:6px; height:22px; overflow:hidden; }
+.balk-fill-buiten { background:#ff6b6b; height:100%; border-radius:6px; transition:width 0.3s; }
+.balk-fill-binnen { background:#6bffb8; height:100%; border-radius:6px; transition:width 0.3s; }
+.periode-totaal { font-size:18px; color:#888; margin-top:8px; }
+.geen-data { font-size:18px; color:#555; text-align:center; padding:2rem; }
+
+.header-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1.5rem; }
+.hint-box { background:#0d1a00; border:1.5px solid #4a6a00; border-radius:10px; padding:14px 16px; margin-bottom:1.5rem; font-size:18px; color:#b8d870; line-height:1.6; }
+.hint-box strong { color:#ffe066; }
+
+@media (max-width:600px) { .stats-grid{grid-template-columns:repeat(2,1fr)} .cat-knoppen{flex-direction:column} }
+@media print {
+  body{background:#fff;color:#000;}
+  button{display:none!important;}
+  .card,.stat-card,.tabel-wrap,.periode-blok{border-color:#000;background:#fff;}
+  .badge-buiten{color:#900;background:#fff;border-color:#900}
+  .badge-binnen{color:#060;background:#fff;border-color:#060}
+  .stat-getal{color:#000}
+  .tabs{display:none}
+  .tab-inhoud{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <div>
+    <h1>Werkdruk registratie</h1>
+    <p class="sub">Hoofd onderwijsorganisatie &middot; 28 uur per week</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button onclick="window.print()"><i class="ti ti-printer"></i> Printen</button>
+    <button onclick="exportData()" style="border-color:#6bffb8;color:#6bffb8;"><i class="ti ti-download"></i> Opslaan</button>
+    <label style="margin:0;cursor:pointer;">
+      <span style="background:#1a1a1a;color:#80d8ff;border:2.5px solid #80d8ff;border-radius:8px;padding:13px 20px;font-size:20px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+        <i class="ti ti-upload"></i> Inladen
+      </span>
+      <input type="file" id="import-input" accept=".json" onchange="importData(event)" style="display:none;">
+    </label>
+    <button onclick="clearAll()" class="btn-gevaar"><i class="ti ti-trash"></i> Wissen</button>
+    <button id="mute-btn" onclick="toggleMute()" aria-label="Stem aan/uit" style="border-color:#ffe066;color:#ffe066;">
+      <i class="ti ti-volume" id="mute-icon"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Grote spraakknop -->
+<div style="margin-bottom:1.5rem;">
+  <button id="grote-mic-btn" onclick="toggleGrootMic()">
+    <i class="ti ti-microphone" id="groot-mic-icon" style="font-size:28px;"></i>
+    Spreek een registratie in
+  </button>
+  <div id="spraak-status"></div>
+  <div id="spraak-transcript"></div>
+</div>
+
+<div class="hint-box">
+  <strong>Zo spreek je in:</strong> zeg taak, tijd en categorie.<br>
+  Bijv: &ldquo;Kunstwerk verplaatsen, 30 minuten, buiten functie&rdquo;<br>
+  <strong>Daarna zeg:</strong> &ldquo;klaar&rdquo; of &ldquo;toevoegen&rdquo; om op te slaan.
+</div>
+
+<!-- Handmatig formulier -->
+<div class="card">
+  <p style="font-size:18px;color:#888;margin-bottom:14px;">Of vul handmatig in:</p>
+
+  <label for="inp-datum">Datum</label>
+  <input type="date" id="inp-datum" style="max-width:240px;">
+
+  <label for="inp-taak">Taak</label>
+  <div class="veld-rij">
+    <input type="text" id="inp-taak" placeholder="Typ of spreek...">
+    <button class="btn-mic-klein" id="mic-taak-btn" onclick="toggleVeldMic('taak')" aria-label="Spreek taak in">
+      <i class="ti ti-microphone" id="mic-taak-icon"></i>
+    </button>
+    <button class="btn-mic-klein" onclick="voorlees(document.getElementById('inp-taak').value||'leeg')" aria-label="Lees voor">
+      <i class="ti ti-volume"></i>
+    </button>
+  </div>
+
+  <label>Tijd</label>
+  <div class="veld-rij" style="flex-wrap:wrap;gap:10px;">
+    <input type="number" id="inp-tijd" min="5" max="480" step="5" placeholder="Min" style="max-width:140px;">
+    <button type="button" onclick="setTijd(15)"  style="font-size:20px;padding:14px 20px;border-color:#888;color:#ccc;">15 min</button>
+    <button type="button" onclick="setTijd(30)"  style="font-size:20px;padding:14px 20px;border-color:#888;color:#ccc;">&frac12; uur</button>
+    <button type="button" onclick="setTijd(45)"  style="font-size:20px;padding:14px 20px;border-color:#888;color:#ccc;">45 min</button>
+    <button type="button" onclick="setTijd(60)"  style="font-size:20px;padding:14px 20px;border-color:#888;color:#ccc;">1 uur</button>
+    <button type="button" onclick="setTijd(90)"  style="font-size:20px;padding:14px 20px;border-color:#888;color:#ccc;">1&frac12; uur</button>
+    <button type="button" onclick="setTijd(120)" style="font-size:20px;padding:14px 20px;border-color:#888;color:#ccc;">2 uur</button>
+  </div>
+
+  <label>Categorie</label>
+  <div class="cat-knoppen">
+    <button type="button" id="cat-buiten" class="cat-btn" onclick="setCat('buiten')">
+      <i class="ti ti-x-circle"></i> Buiten mijn functie
+    </button>
+    <button type="button" id="cat-binnen" class="cat-btn" onclick="setCat('binnen')">
+      <i class="ti ti-check-circle"></i> Binnen mijn functie
+    </button>
+  </div>
+
+  <button class="btn-toevoegen" onclick="addRow()"><i class="ti ti-plus"></i> Toevoegen</button>
+</div>
+
+<!-- Statistieken -->
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-naam">Buiten functie</div><div class="stat-getal" id="stat-buiten" style="color:#ff8080;">0 min</div></div>
+  <div class="stat-card"><div class="stat-naam">Binnen functie</div><div class="stat-getal" id="stat-binnen" style="color:#80ffb8;">0 min</div></div>
+  <div class="stat-card"><div class="stat-naam">Totaal registraties</div><div class="stat-getal" id="stat-totaal">0</div></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn actief" onclick="toonTab('alles')">Alle registraties</button>
+  <button class="tab-btn" onclick="toonTab('dag')">Dagoverzicht</button>
+  <button class="tab-btn" onclick="toonTab('week')">Weekoverzicht</button>
+</div>
+
+<!-- Tab: Alle registraties -->
+<div id="tab-alles" class="tab-inhoud zichtbaar">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <span style="font-size:18px;color:#ccc;">Alle registraties</span>
+    <button onclick="voorleesAlles()" style="font-size:18px;padding:10px 14px;"><i class="ti ti-volume"></i> Lees voor</button>
+  </div>
+  <div class="tabel-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:95px;">Datum</th>
+          <th>Taak</th>
+          <th style="width:80px;text-align:right;">Tijd</th>
+          <th style="width:145px;">Categorie</th>
+          <th style="width:46px;"></th>
+        </tr>
+      </thead>
+      <tbody id="tabel-body">
+        <tr><td colspan="5" style="padding:2rem;text-align:center;color:#555;">Nog geen registraties.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Tab: Dagoverzicht -->
+<div id="tab-dag" class="tab-inhoud">
+  <div id="dag-inhoud"><div class="geen-data">Nog geen registraties.</div></div>
+</div>
+
+<!-- Tab: Weekoverzicht -->
+<div id="tab-week" class="tab-inhoud">
+  <div id="week-inhoud"><div class="geen-data">Nog geen registraties.</div></div>
+</div>
+
+<script>
+var CAT_NL = { buiten:'Buiten functie', binnen:'Binnen functie' };
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var huidigeCat = 'buiten';
+var rows = [];
+try { rows = JSON.parse(localStorage.getItem('werkdruk_v6')||'[]'); } catch(e){ rows=[]; }
+
+var nu = new Date();
+document.getElementById('inp-datum').value =
+  nu.getFullYear()+'-'+String(nu.getMonth()+1).padStart(2,'0')+'-'+String(nu.getDate()).padStart(2,'0');
+
+setCat('buiten');
+
+function save(){ try{ localStorage.setItem('werkdruk_v6',JSON.stringify(rows)); }catch(e){} }
+function fmtDatum(s){ if(!s)return''; var p=s.split('-'); return p[2]+'-'+p[1]+'-'+p[0]; }
+function fmtMin(m){ m=parseInt(m)||0; if(m<=0)return'0 min'; if(m<60)return m+' min'; var u=Math.floor(m/60),r=m%60; return u+' uur'+(r?' '+r+' min':''); }
+function escH(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setCat(cat){
+  huidigeCat = cat;
+  document.getElementById('cat-buiten').className = 'cat-btn'+(cat==='buiten'?' actief-buiten':'');
+  document.getElementById('cat-binnen').className = 'cat-btn'+(cat==='binnen'?' actief-binnen':'');
+}
+
+function setTijd(m){ document.getElementById('inp-tijd').value=m; voorlees(fmtMin(m)); }
+
+function toonTab(naam){
+  var tabs=['alles','dag','week'];
+  for(var i=0;i<tabs.length;i++){
+    document.getElementById('tab-'+tabs[i]).className='tab-inhoud'+(tabs[i]===naam?' zichtbaar':'');
+  }
+  var btns=document.querySelectorAll('.tab-btn');
+  var namen=['alles','dag','week'];
+  for(var j=0;j<btns.length;j++){
+    btns[j].className='tab-btn'+(namen[j]===naam?' actief':'');
+  }
+  if(naam==='dag') renderDag();
+  if(naam==='week') renderWeek();
+}
+
+function updateStats(){
+  function som(c){ return rows.filter(function(r){return r.cat===c;}).reduce(function(a,r){return a+(parseInt(r.tijd)||0);},0); }
+  document.getElementById('stat-buiten').textContent = fmtMin(som('buiten'));
+  document.getElementById('stat-binnen').textContent = fmtMin(som('binnen'));
+  document.getElementById('stat-totaal').textContent = rows.length;
+}
+
+function render(){
+  var tbody=document.getElementById('tabel-body');
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="5" style="padding:2rem;text-align:center;color:#555;">Nog geen registraties.</td></tr>';
+    updateStats(); return;
+  }
+  var s=rows.slice().sort(function(a,b){return b.datum.localeCompare(a.datum);});
+  var html='';
+  for(var i=0;i<s.length;i++){
+    var r=s[i];
+    html+='<tr>'+
+      '<td style="white-space:nowrap;color:#aaa;font-size:18px;">'+fmtDatum(r.datum)+'</td>'+
+      '<td>'+escH(r.taak)+
+        ' <button onclick="voorlees(\''+escH(r.taak)+'\')" style="margin-left:6px;padding:4px 8px;font-size:16px;border-color:#444;color:#aaa;"><i class="ti ti-volume" style="font-size:16px;"></i></button>'+
+      '</td>'+
+      '<td style="text-align:right;white-space:nowrap;">'+fmtMin(r.tijd)+'</td>'+
+      '<td><span class="badge badge-'+r.cat+'">'+CAT_NL[r.cat]+'</span></td>'+
+      '<td><button onclick="deleteRow(\''+r.id+'\')" class="btn-gevaar" style="width:48px;height:48px;padding:0;font-size:22px;"><i class="ti ti-x"></i></button></td>'+
+    '</tr>';
+  }
+  tbody.innerHTML=html;
+  updateStats();
+}
+
+// ── Dagoverzicht ────────────────────────────────────────────────
+function renderDag(){
+  var el=document.getElementById('dag-inhoud');
+  if(!rows.length){ el.innerHTML='<div class="geen-data">Nog geen registraties.</div>'; return; }
+
+  // Groepeer op datum
+  var dagenMap={};
+  rows.forEach(function(r){
+    if(!dagenMap[r.datum]) dagenMap[r.datum]={buiten:0,binnen:0,rijen:[]};
+    dagenMap[r.datum][r.cat]+=(parseInt(r.tijd)||0);
+    dagenMap[r.datum].rijen.push(r);
+  });
+
+  var datums=Object.keys(dagenMap).sort(function(a,b){return b.localeCompare(a);});
+  var maxMin=1;
+  datums.forEach(function(d){ var t=dagenMap[d].buiten+dagenMap[d].binnen; if(t>maxMin)maxMin=t; });
+
+  var html='';
+  datums.forEach(function(datum){
+    var dag=dagenMap[datum];
+    var totaal=dag.buiten+dag.binnen;
+    var pBuiten=maxMin>0?Math.round(dag.buiten/maxMin*100):0;
+    var pBinnen=maxMin>0?Math.round(dag.binnen/maxMin*100):0;
+
+    html+='<div class="periode-blok">';
+    html+='<div class="periode-titel">'+fmtDatum(datum)+'</div>';
+
+    if(dag.buiten>0){
+      html+='<div class="periode-balk-wrap">';
+      html+='<div class="periode-label"><span><i class="ti ti-x-circle" style="font-size:16px;"></i> Buiten functie</span><span style="color:#ff8080;">'+fmtMin(dag.buiten)+'</span></div>';
+      html+='<div class="balk-bg"><div class="balk-fill-buiten" style="width:'+pBuiten+'%"></div></div>';
+      html+='</div>';
+    }
+    if(dag.binnen>0){
+      html+='<div class="periode-balk-wrap">';
+      html+='<div class="periode-label"><span><i class="ti ti-check-circle" style="font-size:16px;"></i> Binnen functie</span><span style="color:#80ffb8;">'+fmtMin(dag.binnen)+'</span></div>';
+      html+='<div class="balk-bg"><div class="balk-fill-binnen" style="width:'+pBinnen+'%"></div></div>';
+      html+='</div>';
+    }
+
+    html+='<div class="periode-totaal">Totaal die dag: '+fmtMin(totaal)+'</div>';
+
+    // Taaklijst
+    html+='<div style="margin-top:10px;border-top:1px solid #333;padding-top:10px;">';
+    dag.rijen.slice().sort(function(a,b){return a.cat.localeCompare(b.cat);}).forEach(function(r){
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:18px;border-bottom:1px solid #222;">';
+      html+='<span>'+escH(r.taak)+'</span>';
+      html+='<span style="display:flex;align-items:center;gap:10px;flex-shrink:0;">';
+      html+='<span style="color:#aaa;">'+fmtMin(r.tijd)+'</span>';
+      html+='<span class="badge badge-'+r.cat+'">'+CAT_NL[r.cat]+'</span>';
+      html+='</span></div>';
+    });
+    html+='</div></div>';
+  });
+
+  el.innerHTML=html;
+}
+
+// ── Weekoverzicht ───────────────────────────────────────────────
+function getWeekNr(datumStr){
+  var d=new Date(datumStr);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate()+4-(d.getDay()||7));
+  var yr=new Date(d.getFullYear(),0,1);
+  return [d.getFullYear(), Math.ceil((((d-yr)/86400000)+1)/7)];
+}
+
+function getMaandag(datumStr){
+  var d=new Date(datumStr);
+  var dag=d.getDay()||7;
+  d.setDate(d.getDate()-dag+1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function renderWeek(){
+  var el=document.getElementById('week-inhoud');
+  if(!rows.length){ el.innerHTML='<div class="geen-data">Nog geen registraties.</div>'; return; }
+
+  var wekenMap={};
+  rows.forEach(function(r){
+    var maandag=getMaandag(r.datum);
+    if(!wekenMap[maandag]) wekenMap[maandag]={buiten:0,binnen:0,dagen:{}};
+    wekenMap[maandag].buiten+=(parseInt(r.tijd)||0)*(r.cat==='buiten'?1:0);
+    wekenMap[maandag].binnen+=(parseInt(r.tijd)||0)*(r.cat==='binnen'?1:0);
+    if(!wekenMap[maandag].dagen[r.datum]) wekenMap[maandag].dagen[r.datum]={buiten:0,binnen:0};
+    wekenMap[maandag].dagen[r.datum][r.cat]+=(parseInt(r.tijd)||0);
+  });
+
+  var weken=Object.keys(wekenMap).sort(function(a,b){return b.localeCompare(a);});
+  var maxMin=1;
+  weken.forEach(function(w){ var t=wekenMap[w].buiten+wekenMap[w].binnen; if(t>maxMin)maxMin=t; });
+
+  var html='';
+  weken.forEach(function(maandag){
+    var week=wekenMap[maandag];
+    var totaal=week.buiten+week.binnen;
+    var wInfo=getWeekNr(maandag);
+    var vrijdag=new Date(maandag); vrijdag.setDate(vrijdag.getDate()+4);
+    var vrijStr=vrijdag.getDate()+'-'+String(vrijdag.getMonth()+1).padStart(2,'0')+'-'+vrijdag.getFullYear();
+    var maStr=fmtDatum(maandag);
+
+    var pBuiten=maxMin>0?Math.round(week.buiten/maxMin*100):0;
+    var pBinnen=maxMin>0?Math.round(week.binnen/maxMin*100):0;
+
+    html+='<div class="periode-blok">';
+    html+='<div class="periode-titel">Week '+wInfo[1]+' &nbsp;<span style="font-size:18px;font-weight:400;color:#aaa;">'+maStr+' t/m '+vrijStr+'</span></div>';
+
+    if(week.buiten>0){
+      html+='<div class="periode-balk-wrap">';
+      html+='<div class="periode-label"><span><i class="ti ti-x-circle" style="font-size:16px;"></i> Buiten functie</span><span style="color:#ff8080;">'+fmtMin(week.buiten)+'</span></div>';
+      html+='<div class="balk-bg"><div class="balk-fill-buiten" style="width:'+pBuiten+'%"></div></div>';
+      html+='</div>';
+    }
+    if(week.binnen>0){
+      html+='<div class="periode-balk-wrap">';
+      html+='<div class="periode-label"><span><i class="ti ti-check-circle" style="font-size:16px;"></i> Binnen functie</span><span style="color:#80ffb8;">'+fmtMin(week.binnen)+'</span></div>';
+      html+='<div class="balk-bg"><div class="balk-fill-binnen" style="width:'+pBinnen+'%"></div></div>';
+      html+='</div>';
+    }
+    html+='<div class="periode-totaal">Totaal die week: '+fmtMin(totaal)+'</div>';
+
+    // Per dag samenvatting
+    var dagen=Object.keys(week.dagen).sort();
+    if(dagen.length>0){
+      html+='<div style="margin-top:12px;border-top:1px solid #333;padding-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">';
+      dagen.forEach(function(d){
+        var dg=week.dagen[d];
+        var dTotaal=dg.buiten+dg.binnen;
+        html+='<div style="background:#1a1a1a;border-radius:8px;padding:10px;font-size:17px;">';
+        html+='<div style="color:#ccc;margin-bottom:4px;">'+fmtDatum(d)+'</div>';
+        if(dg.buiten) html+='<div style="color:#ff8080;">Buiten: '+fmtMin(dg.buiten)+'</div>';
+        if(dg.binnen) html+='<div style="color:#80ffb8;">Binnen: '+fmtMin(dg.binnen)+'</div>';
+        html+='<div style="color:#888;font-size:15px;">Totaal: '+fmtMin(dTotaal)+'</div>';
+        html+='</div>';
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+  });
+
+  el.innerHTML=html;
+}
+
+function addRow(){
+  var datum=document.getElementById('inp-datum').value;
+  var taak=document.getElementById('inp-taak').value.trim();
+  var tijd=parseInt(document.getElementById('inp-tijd').value);
+  if(!datum||!taak||!tijd||isNaN(tijd)){ voorlees('Vul datum, taak en tijd in.'); alert('Vul datum, taak en tijd in.'); return; }
+  rows.push({id:String(Date.now()),datum:datum,taak:taak,tijd:tijd,cat:huidigeCat});
+  save(); render();
+  voorlees('Toegevoegd: '+taak+', '+fmtMin(tijd)+', '+CAT_NL[huidigeCat]+'.');
+  document.getElementById('inp-taak').value='';
+  document.getElementById('inp-tijd').value='';
+  document.getElementById('inp-taak').focus();
+}
+
+function deleteRow(id){ rows=rows.filter(function(r){return r.id!==id;}); save(); render(); voorlees('Verwijderd.'); }
+function clearAll(){ if(confirm('Alle registraties wissen?')){ rows=[]; save(); render(); voorlees('Gewist.'); } }
+
+function exportData(){
+  if(!rows.length){ voorlees('Geen registraties.'); return; }
+  var blob=new Blob([JSON.stringify({versie:1,exportDatum:new Date().toISOString(),registraties:rows},null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var d=new Date();
+  a.href=url; a.download='werkdruk_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+  a.click(); URL.revokeObjectURL(url); voorlees('Opgeslagen.');
+}
+
+function importData(event){
+  var file=event.target.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      var nieuw=data.registraties||data;
+      if(!Array.isArray(nieuw))throw new Error();
+      var ids=rows.map(function(r){return r.id;});
+      var n=0;
+      nieuw.forEach(function(r){ if(ids.indexOf(r.id)===-1){rows.push(r);n++;} });
+      save(); render(); var msg=n+' registraties ingeladen.'; voorlees(msg); alert(msg);
+    }catch(e){ voorlees('Fout bij inladen.'); alert('Ongeldig bestand.'); }
+  };
+  reader.readAsText(file); event.target.value='';
+}
+
+// ── Spraaksynthese ──────────────────────────────────────────────
+var nlStem=null;
+var stemGedempt=localStorage.getItem('werkdruk_mute')==='1';
+function laadStemmen(){ if(!window.speechSynthesis)return; var sv=window.speechSynthesis.getVoices(); for(var i=0;i<sv.length;i++){if(sv[i].lang&&sv[i].lang.indexOf('nl')===0){nlStem=sv[i];break;}} }
+if(window.speechSynthesis){ laadStemmen(); window.speechSynthesis.onvoiceschanged=laadStemmen; }
+
+function updateMuteKnop(){
+  document.getElementById('mute-icon').className=stemGedempt?'ti ti-volume-off':'ti ti-volume';
+  var btn=document.getElementById('mute-btn');
+  btn.style.borderColor=stemGedempt?'#ff6b6b':'#ffe066';
+  btn.style.color=stemGedempt?'#ff6b6b':'#ffe066';
+}
+function toggleMute(){
+  stemGedempt=!stemGedempt;
+  localStorage.setItem('werkdruk_mute',stemGedempt?'1':'0');
+  updateMuteKnop();
+  if(stemGedempt&&window.speechSynthesis) window.speechSynthesis.cancel();
+}
+updateMuteKnop();
+
+function voorlees(tekst){
+  if(!window.speechSynthesis||stemGedempt)return;
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(tekst);
+  u.lang='nl-NL'; u.rate=0.92; if(nlStem)u.voice=nlStem;
+  window.speechSynthesis.speak(u);
+}
+
+function voorleesAlles(){
+  if(!rows.length){voorlees('Nog geen registraties.');return;}
+  var s=rows.slice().sort(function(a,b){return a.datum.localeCompare(b.datum);});
+  function som(c){return rows.filter(function(r){return r.cat===c;}).reduce(function(a,r){return a+(parseInt(r.tijd)||0);},0);}
+  var t='Je hebt '+rows.length+' registraties. Buiten functie totaal: '+fmtMin(som('buiten'))+'. Binnen functie totaal: '+fmtMin(som('binnen'))+'. ';
+  for(var i=0;i<s.length;i++){var r=s[i];t+=fmtDatum(r.datum)+': '+r.taak+', '+fmtMin(r.tijd)+', '+CAT_NL[r.cat]+'. ';}
+  voorlees(t);
+}
+
+// ── Spraakherkenning ────────────────────────────────────────────
+var TRIGGER=['klaar','toevoegen','opslaan','ja','ok','oke','oké','volgende','bewaar'];
+function isTrigger(t){ return TRIGGER.indexOf(t.trim().toLowerCase().replace(/[.,!?]/g,''))!==-1; }
+
+function parseSpraak(tekst){
+  var cat='buiten';
+  if(/binnen\s*(mijn\s*)?(functie|taken?)/i.test(tekst)) cat='binnen';
+  var minuten=0,m;
+  if(/anderhalf\s*uur/i.test(tekst)) minuten=90;
+  else if(/half\s*uur|halve?\s*uur/i.test(tekst)) minuten=30;
+  else if(/kwartier/i.test(tekst)) minuten=15;
+  else{
+    m=tekst.match(/(\d+(?:[.,]\d+)?)\s*uur(?:\s*(?:en\s*)?(\d+)\s*min(?:uten?)?)?/i);
+    if(m){minuten=Math.round(parseFloat(m[1].replace(',','.'))*60);if(m[2])minuten+=parseInt(m[2]);}
+    else{m=tekst.match(/(\d+)\s*min(?:uten?)?/i);if(m)minuten=parseInt(m[1]);}
+  }
+  var taak=tekst;
+  taak=taak.replace(/,?\s*(buiten|binnen)\s*(mijn\s*)?(functie|taken?)/gi,'');
+  taak=taak.replace(/,?\s*anderhalf\s*uur/gi,'').replace(/,?\s*half\s*uur/gi,'').replace(/,?\s*kwartier/gi,'');
+  taak=taak.replace(/,?\s*\d+(?:[.,]\d+)?\s*uur(\s*en?\s*\d+\s*min(?:uten?)?)?/gi,'');
+  taak=taak.replace(/,?\s*\d+\s*min(?:uten?)?/gi,'');
+  taak=taak.replace(/^\s*[,;]+\s*/,'').replace(/\s*[,;]+\s*$/,'').trim();
+  if(taak) taak=taak.charAt(0).toUpperCase()+taak.slice(1);
+  return {taak:taak,minuten:minuten,cat:cat};
+}
+
+var grootRec=null, grootLuistert=false, grootFase=1;
+
+function grootMicStop(){
+  grootLuistert=false; grootFase=1;
+  document.getElementById('grote-mic-btn').classList.remove('luistert');
+  document.getElementById('groot-mic-icon').className='ti ti-microphone';
+  if(grootRec){try{grootRec.stop();}catch(e){}}
+}
+
+function initGrootRec(){
+  if(!SR) return false;
+  if(grootRec) return true;
+  grootRec=new SR();
+  grootRec.lang='nl-NL'; grootRec.continuous=true; grootRec.interimResults=true; grootRec.maxAlternatives=1;
+
+  grootRec.onstart=function(){
+    document.getElementById('spraak-status').textContent=
+      grootFase===1?'🎙 Luisteren… spreek nu':'🎙 Zeg: klaar of toevoegen';
+  };
+
+  grootRec.onresult=function(e){
+    var final='', interim='';
+    for(var i=0;i<e.results.length;i++){
+      if(e.results[i].isFinal) final+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    document.getElementById('spraak-transcript').textContent='"'+(final||interim)+'"';
+    if(final) verwerkGrootTranscript(final.trim());
+  };
+
+  grootRec.onerror=function(e){
+    if(e.error==='no-speech'||e.error==='aborted') return;
+    var msg=e.error==='not-allowed'?'Microfoon geweigerd — sta toe via het slotje.':'Fout: '+e.error;
+    document.getElementById('spraak-status').textContent=msg; voorlees(msg); grootMicStop();
+  };
+
+  grootRec.onend=function(){
+    if(grootLuistert){
+      try{grootRec.start();}catch(e){grootMicStop();}
+    }
+  };
+  return true;
+}
+
+function verwerkGrootTranscript(transcript){
+  if(!transcript||!grootLuistert) return;
+  document.getElementById('spraak-transcript').textContent='';
+
+  if(grootFase===1){
+    var parsed=parseSpraak(transcript);
+    document.getElementById('inp-taak').value=parsed.taak;
+    document.getElementById('inp-tijd').value=parsed.minuten||'';
+    setCat(parsed.cat);
+    var bev='Ingevuld: '+(parsed.taak||'taak niet herkend')+'. '+(parsed.minuten?fmtMin(parsed.minuten):'tijd niet herkend')+'. '+CAT_NL[parsed.cat]+'. Zeg klaar of toevoegen om op te slaan.';
+    document.getElementById('spraak-status').textContent='✓ Controleer — zeg klaar of toevoegen.';
+    voorlees(bev);
+    grootFase=2;
+  } else {
+    if(isTrigger(transcript)){
+      var datum=document.getElementById('inp-datum').value;
+      var taak=document.getElementById('inp-taak').value.trim();
+      var tijd=parseInt(document.getElementById('inp-tijd').value);
+      if(!taak||!tijd||isNaN(tijd)){
+        var mis=!taak?'taak':'tijd';
+        document.getElementById('spraak-status').textContent='Mis nog: '+mis;
+        voorlees('Ik mis nog de '+mis+'. Spreek opnieuw in.');
+        grootFase=1; return;
+      }
+      rows.push({id:String(Date.now()),datum:datum,taak:taak,tijd:tijd,cat:huidigeCat});
+      save(); render();
+      document.getElementById('spraak-status').textContent='✓ Opgeslagen: '+taak;
+      voorlees('Opgeslagen: '+taak+', '+fmtMin(tijd)+', '+CAT_NL[huidigeCat]+'.');
+      document.getElementById('inp-taak').value=''; document.getElementById('inp-tijd').value='';
+      grootMicStop();
+    } else {
+      var parsed2=parseSpraak(transcript);
+      document.getElementById('inp-taak').value=parsed2.taak;
+      document.getElementById('inp-tijd').value=parsed2.minuten||'';
+      setCat(parsed2.cat);
+      document.getElementById('spraak-status').textContent='✓ Gecorrigeerd — zeg klaar of toevoegen.';
+      voorlees('Gecorrigeerd. Zeg klaar of toevoegen.');
+    }
+  }
+}
+
+function toggleGrootMic(){
+  if(grootLuistert){
+    grootMicStop();
+    document.getElementById('spraak-status').textContent='Microfoon uit.'; return;
+  }
+  if(!initGrootRec()){
+    var msg='Spraakherkenning niet beschikbaar.';
+    document.getElementById('spraak-status').textContent=msg; voorlees(msg); return;
+  }
+  grootFase=1; grootLuistert=true;
+  document.getElementById('grote-mic-btn').classList.add('luistert');
+  document.getElementById('groot-mic-icon').className='ti ti-microphone-off';
+  document.getElementById('spraak-status').textContent='';
+  document.getElementById('spraak-transcript').textContent='';
+  try{grootRec.start();}catch(e){
+    grootRec=null;
+    if(!initGrootRec()) return;
+    try{grootRec.start();}catch(e2){grootMicStop();}
+  }
+}
+
+var veldRec=null, veldLuistert=false;
+function toggleVeldMic(veld){
+  if(!SR){voorlees('Niet beschikbaar.');return;}
+  if(veldLuistert){veldLuistert=false;if(veldRec){try{veldRec.stop();}catch(e){}}return;}
+  if(!veldRec){
+    veldRec=new SR(); veldRec.lang='nl-NL'; veldRec.continuous=false; veldRec.interimResults=true;
+    veldRec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;document.getElementById('inp-'+veld).value=t;};
+    veldRec.onerror=function(){veldLuistert=false;document.getElementById('mic-'+veld+'-btn').classList.remove('luistert');document.getElementById('mic-'+veld+'-icon').className='ti ti-microphone';};
+    veldRec.onend=function(){
+      veldLuistert=false;
+      document.getElementById('mic-'+veld+'-btn').classList.remove('luistert');
+      document.getElementById('mic-'+veld+'-icon').className='ti ti-microphone';
+      var t=document.getElementById('inp-'+veld).value.trim(); if(t)voorlees('Ik heb verstaan: '+t);
+    };
+  }
+  try{veldRec.start();veldLuistert=true;document.getElementById('mic-'+veld+'-btn').classList.add('luistert');document.getElementById('mic-'+veld+'-icon').className='ti ti-microphone-off';}
+  catch(err){veldRec=null;voorlees('Kon niet starten.');}
+}
+
+document.getElementById('inp-taak').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();var t=document.getElementById('inp-tijd');if(!t.value)t.focus();else addRow();}
+});
+document.getElementById('inp-tijd').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();addRow();}
+});
+
+render();
+</script>
+</body>
+</html>
