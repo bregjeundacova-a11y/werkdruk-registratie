@@ -92,11 +92,11 @@ label:first-child { margin-top:0; }
 .tab-inhoud.zichtbaar { display:block; }
 
 /* Overzicht tabellen */
-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:20px; }
+table { width:100%; border-collapse:collapse; table-layout:auto; font-size:20px; }
 th { padding:14px 16px; text-align:left; font-weight:500; color:#ccc; font-size:18px; border-bottom:2px solid #fff; background:#0a0a0a; }
 td { padding:12px 14px; border-bottom:1px solid #333; vertical-align:middle; word-break:break-word; }
 tr:hover td { background:#1a1a1a; }
-.tabel-wrap { background:#0a0a0a; border:2px solid #fff; border-radius:12px; overflow:hidden; margin-bottom:1rem; }
+.tabel-wrap { background:#0a0a0a; border:2px solid #fff; border-radius:12px; overflow-x:auto; margin-bottom:1rem; }
 
 .badge { font-size:16px; padding:4px 10px; border-radius:6px; white-space:nowrap; font-weight:600; }
 .badge-buiten { background:#2a0000; color:#ff8080; border:1px solid #ff6b6b; }
@@ -116,6 +116,7 @@ tr:hover td { background:#1a1a1a; }
 /* Lees voor knoppen */
 .btn-voorlees { background:#2a2600; border:2.5px solid #ffe066; color:#ffe066; font-weight:600; }
 .btn-voorlees:hover { background:#3d3800; }
+.btn-voorlees-compact { padding:6px 14px; font-size:18px; min-width:0; }
 
 /* Grote datumkiezer */
 input[type="date"] { font-size:26px; padding:18px 17px; }
@@ -174,7 +175,7 @@ input[type="date"]::-webkit-datetime-edit-fields-wrapper { font-size:26px; }
 </div>
 
 <!-- Grote spraakknop -->
-<div style="margin-bottom:1.5rem;">
+<div style="margin-bottom:8px;">
   <button id="grote-mic-btn" onclick="toggleGrootMic()">
     <i class="ti ti-microphone" id="groot-mic-icon" style="font-size:28px;"></i>
     Spreek een registratie in
@@ -184,10 +185,10 @@ input[type="date"]::-webkit-datetime-edit-fields-wrapper { font-size:26px; }
 </div>
 
 <div class="hint-box">
-  <strong>Zo spreek je in:</strong> zeg taak, tijd en categorie.<br>
-  Bijv: &ldquo;Kunstwerk verplaatsen, 30 minuten, buiten functie&rdquo;<br>
-  De velden worden ingevuld — controleer en druk op <strong>Toevoegen</strong>.<br>
-  Of zeg &ldquo;toevoegen&rdquo; of &ldquo;voeg toe&rdquo; om direct op te slaan.
+  <strong>Zo spreek je in:</strong> zeg taak, tijd, categorie en &ldquo;stop&rdquo;.<br>
+  Bijv: &ldquo;Kunstwerk verplaatsen, 30 minuten, buiten functie, <strong>stop</strong>&rdquo;<br>
+  De velden worden ingevuld — controleer en druk op Toevoegen.<br>
+  Of zeg &ldquo;<strong>toevoegen</strong>&rdquo; of &ldquo;<strong>voeg toe</strong>&rdquo; in plaats van &ldquo;stop&rdquo; om direct op te slaan.
 </div>
 
 <!-- Handmatig formulier -->
@@ -259,11 +260,12 @@ input[type="date"]::-webkit-datetime-edit-fields-wrapper { font-size:26px; }
     <table>
       <thead>
         <tr>
-          <th style="width:95px;">Datum</th>
+          <th style="width:40px;padding:8px;"></th>
+          <th style="white-space:nowrap;">Datum</th>
           <th>Taak</th>
-          <th style="width:80px;text-align:right;">Tijd</th>
-          <th style="width:145px;">Categorie</th>
-          <th style="width:46px;"></th>
+          <th style="white-space:nowrap;text-align:right;">Tijd</th>
+          <th style="white-space:nowrap;">Categorie</th>
+          <th style="width:40px;padding:8px;"></th>
         </tr>
       </thead>
       <tbody id="tabel-body">
@@ -341,13 +343,12 @@ function render(){
   for(var i=0;i<s.length;i++){
     var r=s[i];
     html+='<tr>'+
-      '<td style="white-space:nowrap;color:#aaa;font-size:18px;">'+fmtDatum(r.datum)+'</td>'+
-      '<td>'+escH(r.taak)+
-        ' <button class="btn-voorlees" onclick="voorlees(\''+escH(r.taak)+'\')" style="margin-left:6px;padding:10px 14px;font-size:20px;"><i class="ti ti-volume" style="font-size:20px;"></i> Lees voor</button>'+
-      '</td>'+
+      '<td style="padding:8px;"><button class="btn-voorlees btn-voorlees-compact" onclick="voorlees(\''+escH(r.taak)+'\')"><i class="ti ti-volume" style="font-size:18px;"></i></button></td>'+
+      '<td style="white-space:nowrap;color:#aaa;font-size:17px;">'+fmtDatum(r.datum)+'</td>'+
+      '<td>'+escH(r.taak)+'</td>'+
       '<td style="text-align:right;white-space:nowrap;">'+fmtMin(r.tijd)+'</td>'+
       '<td><span class="badge badge-'+r.cat+'">'+CAT_NL[r.cat]+'</span></td>'+
-      '<td><button onclick="deleteRow(\''+r.id+'\')" class="btn-gevaar" style="width:48px;height:48px;padding:0;font-size:22px;"><i class="ti ti-x"></i></button></td>'+
+      '<td style="padding:8px;"><button onclick="deleteRow(\''+r.id+'\')" class="btn-gevaar" style="width:42px;height:42px;padding:0;font-size:20px;"><i class="ti ti-x"></i></button></td>'+
     '</tr>';
   }
   tbody.innerHTML=html;
@@ -401,12 +402,12 @@ function renderDag(){
     // Taaklijst
     html+='<div style="margin-top:10px;border-top:1px solid #333;padding-top:10px;">';
     dag.rijen.slice().sort(function(a,b){return a.cat.localeCompare(b.cat);}).forEach(function(r){
-      html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:18px;border-bottom:1px solid #222;">';
-      html+='<span>'+escH(r.taak)+'</span>';
-      html+='<span style="display:flex;align-items:center;gap:10px;flex-shrink:0;">';
-      html+='<span style="color:#aaa;">'+fmtMin(r.tijd)+'</span>';
-      html+='<span class="badge badge-'+r.cat+'">'+CAT_NL[r.cat]+'</span>';
-      html+='</span></div>';
+      html+='<div style="display:flex;align-items:center;gap:12px;padding:6px 0;font-size:18px;border-bottom:1px solid #222;">';
+      html+='<button class="btn-voorlees btn-voorlees-compact" onclick="voorlees(\''+escH(r.taak)+'\')"><i class="ti ti-volume" style="font-size:20px;"></i></button>';
+      html+='<span style="flex:1;">'+escH(r.taak)+'</span>';
+      html+='<span style="color:#aaa;flex-shrink:0;">'+fmtMin(r.tijd)+'</span>';
+      html+='<span class="badge badge-'+r.cat+'" style="flex-shrink:0;">'+CAT_NL[r.cat]+'</span>';
+      html+='</div>';
     });
     html+='</div></div>';
   });
@@ -572,9 +573,11 @@ updateMuteKnop();
 function voorlees(tekst){
   if(!window.speechSynthesis||stemGedempt)return;
   window.speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(tekst);
-  u.lang='nl-NL'; u.rate=0.92; if(nlStem)u.voice=nlStem;
-  window.speechSynthesis.speak(u);
+  setTimeout(function(){
+    var u=new SpeechSynthesisUtterance(tekst);
+    u.lang='nl-NL'; u.rate=0.92; if(nlStem)u.voice=nlStem;
+    window.speechSynthesis.speak(u);
+  },50);
 }
 
 function voorleesAlles(){
